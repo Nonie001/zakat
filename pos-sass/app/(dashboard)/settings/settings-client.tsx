@@ -78,8 +78,8 @@ export function SettingsClient({
   }[subscription?.status ?? "expired"]
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <h1 className="text-2xl font-bold tracking-tight">ตั้งค่า</h1>
+    <div className="space-y-6 max-w-2xl mx-auto md:mx-0">
+      <h1 className="text-xl md:text-2xl font-bold tracking-tight">ตั้งค่า</h1>
 
       {/* Store Info */}
       <Card className="shadow-sm">
@@ -161,7 +161,7 @@ export function SettingsClient({
 
       {/* Subscription Plans */}
       <div>
-        <h2 className="text-xl font-bold mb-4">เลือกแพ็กเกจ</h2>
+        <h2 className="text-lg md:text-xl font-bold mb-4">เลือกแพ็กเกจ</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           {SUBSCRIPTION_PLANS.map((plan) => {
             const isCurrent = subscription?.plan === plan.id && subscription?.status === "active"
@@ -180,7 +180,7 @@ export function SettingsClient({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <span className="text-3xl font-bold">฿{plan.price}</span>
+                    <span className="text-2xl md:text-3xl font-bold">฿{plan.price}</span>
                     <span className="text-muted-foreground">/เดือน</span>
                   </div>
 

@@ -19,7 +19,7 @@ export default async function ProductsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">สินค้า</h1>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight">สินค้า</h1>
         <Button asChild className="rounded-xl">
           <Link href="/products/new">
             <Plus className="w-4 h-4 mr-2" />

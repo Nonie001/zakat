@@ -25,7 +25,7 @@ export default async function EditProductPage({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">แก้ไขสินค้า</h1>
+      <h1 className="text-xl md:text-2xl font-bold">แก้ไขสินค้า</h1>
       <ProductForm storeId={store!.id} product={product} />
     </div>
   )

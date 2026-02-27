@@ -6,7 +6,7 @@ export default async function NewProductPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">เพิ่มสินค้าใหม่</h1>
+      <h1 className="text-xl md:text-2xl font-bold">เพิ่มสินค้าใหม่</h1>
       <ProductForm storeId={store!.id} />
     </div>
   )

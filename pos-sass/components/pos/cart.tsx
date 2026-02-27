@@ -25,7 +25,7 @@ export function Cart() {
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto space-y-2">
         {items.map((item) => (
-          <div key={item.product_id} className="flex items-center gap-2 py-2">
+          <div key={item.product_id} className="flex items-start sm:items-center gap-2 py-2">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{item.name}</p>
               <p className="text-xs text-muted-foreground">
@@ -33,7 +33,7 @@ export function Cart() {
               </p>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <Button
                 variant="outline"
                 size="icon"
@@ -64,7 +64,7 @@ export function Cart() {
               </Button>
             </div>
 
-            <p className="text-sm font-semibold w-20 text-right">
+            <p className="text-sm font-semibold w-16 sm:w-20 text-right shrink-0">
               ฿{(item.price * item.quantity).toLocaleString("th-TH", {
                 minimumFractionDigits: 2,
               })}
@@ -83,7 +83,7 @@ export function Cart() {
         </div>
         <div className="flex justify-between items-center">
           <span className="font-medium">ยอดรวม</span>
-          <span className="text-xl font-bold">
+          <span className="text-lg md:text-xl font-bold">
             ฿{getTotal().toLocaleString("th-TH", { minimumFractionDigits: 2 })}
           </span>
         </div>

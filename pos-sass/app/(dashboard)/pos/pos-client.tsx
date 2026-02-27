@@ -24,7 +24,7 @@ export function PosClient({ storeId, products }: PosClientProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">ขายสินค้า</h1>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight">ขายสินค้า</h1>
 
         {/* Mobile: Cart button */}
         <Sheet>
@@ -62,7 +62,7 @@ export function PosClient({ storeId, products }: PosClientProps) {
         </Sheet>
       </div>
 
-      <div className="flex gap-6">
+      <div className="flex flex-col md:flex-row gap-4 md:gap-6">
         {/* Product grid */}
         <div className="flex-1">
           <ProductGrid products={products} />

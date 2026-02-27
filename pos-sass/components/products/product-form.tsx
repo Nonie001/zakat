@@ -88,7 +88,7 @@ export function ProductForm({ storeId, product }: ProductFormProps) {
   }
 
   return (
-    <Card className="max-w-lg">
+    <Card className="max-w-lg mx-auto md:mx-0">
       <CardHeader>
         <CardTitle>{isEditing ? "แก้ไขสินค้า" : "เพิ่มสินค้าใหม่"}</CardTitle>
       </CardHeader>

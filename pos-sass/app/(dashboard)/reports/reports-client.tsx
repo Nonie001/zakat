@@ -101,21 +101,21 @@ export function ReportsClient({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">รายงาน</h1>
+      <h1 className="text-xl md:text-2xl font-bold tracking-tight">รายงาน</h1>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
               ยอดขายวันนี้
             </CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-primary" />
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <TrendingUp className="w-3.5 h-3.5 md:w-4 md:h-4 text-primary" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-lg md:text-2xl font-bold">
               ฿{todaySales.toLocaleString("th-TH", { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -126,15 +126,15 @@ export function ReportsClient({
 
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
               ยอดเดือนนี้
             </CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
-              <CalendarDays className="w-4 h-4 text-emerald-600" />
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
+              <CalendarDays className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-600" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-lg md:text-2xl font-bold">
               ฿{monthSales.toLocaleString("th-TH", { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -145,25 +145,25 @@ export function ReportsClient({
 
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
               บิลทั้งหมด
             </CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-              <Receipt className="w-4 h-4 text-blue-600" />
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+              <Receipt className="w-3.5 h-3.5 md:w-4 md:h-4 text-blue-600" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalBills}</div>
+            <div className="text-lg md:text-2xl font-bold">{totalBills}</div>
           </CardContent>
         </Card>
 
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
               สินค้าขายดีอันดับ 1
             </CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center">
-              <Crown className="w-4 h-4 text-purple-600" />
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-purple-100 flex items-center justify-center">
+              <Crown className="w-3.5 h-3.5 md:w-4 md:h-4 text-purple-600" />
             </div>
           </CardHeader>
           <CardContent>
@@ -180,11 +180,11 @@ export function ReportsClient({
       </div>
 
       {/* Charts Row */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-2 gap-4 md:gap-6">
         {/* Bar Chart — ยอดขาย 7 วัน */}
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg">ยอดขาย 7 วันล่าสุด</CardTitle>
+            <CardTitle className="text-base md:text-lg">ยอดขาย 7 วันล่าสุด</CardTitle>
             <CardDescription>ยอดขายรายวัน (บาท)</CardDescription>
           </CardHeader>
           <CardContent>
@@ -234,7 +234,7 @@ export function ReportsClient({
         {/* Pie Chart — สินค้าขายดี */}
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg">สัดส่วนสินค้าขายดี</CardTitle>
+            <CardTitle className="text-base md:text-lg">สัดส่วนสินค้าขายดี</CardTitle>
             <CardDescription>Top 5 ตามจำนวนที่ขายได้</CardDescription>
           </CardHeader>
           <CardContent>
@@ -292,11 +292,11 @@ export function ReportsClient({
       </div>
 
       {/* Tables Row */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-2 gap-4 md:gap-6">
         {/* สินค้าขายดี */}
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg">สินค้าขายดี Top 5</CardTitle>
+            <CardTitle className="text-base md:text-lg">สินค้าขายดี Top 5</CardTitle>
           </CardHeader>
           <CardContent>
             {topProducts.length === 0 ? (
@@ -304,6 +304,7 @@ export function ReportsClient({
                 ยังไม่มีข้อมูล
               </p>
             ) : (
+              <div className="overflow-x-auto -mx-6 px-6">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -330,6 +331,7 @@ export function ReportsClient({
                   ))}
                 </TableBody>
               </Table>
+              </div>
             )}
           </CardContent>
         </Card>
@@ -337,7 +339,7 @@ export function ReportsClient({
         {/* รายการขายล่าสุด */}
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg">รายการขายล่าสุด</CardTitle>
+            <CardTitle className="text-base md:text-lg">รายการขายล่าสุด</CardTitle>
           </CardHeader>
           <CardContent>
             {recentSales.length === 0 ? (
@@ -345,6 +347,7 @@ export function ReportsClient({
                 ยังไม่มีข้อมูล
               </p>
             ) : (
+              <div className="overflow-x-auto -mx-6 px-6">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -374,6 +377,7 @@ export function ReportsClient({
                   ))}
                 </TableBody>
               </Table>
+              </div>
             )}
           </CardContent>
         </Card>

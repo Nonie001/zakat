@@ -10,15 +10,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import { LogOut, User, Zap } from "lucide-react"
+import { LogOut, User, Store } from "lucide-react"
+import Image from "next/image"
 
 interface HeaderProps {
   userEmail: string
   subscriptionStatus: string
   trialDaysLeft?: number
+  storeName: string
+  storeLogo?: string | null
 }
 
-export function Header({ userEmail, subscriptionStatus, trialDaysLeft }: HeaderProps) {
+export function Header({ userEmail, subscriptionStatus, trialDaysLeft, storeName, storeLogo }: HeaderProps) {
   const router = useRouter()
   const supabase = createClient()
 
@@ -43,11 +46,20 @@ export function Header({ userEmail, subscriptionStatus, trialDaysLeft }: HeaderP
 
   return (
     <header className="h-16 border-b bg-background/80 backdrop-blur-md flex items-center justify-between px-4 md:px-6 sticky top-0 z-40">
-      <div className="flex items-center gap-2 md:hidden">
-        <div className="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
-          <Zap className="w-3.5 h-3.5 text-primary-foreground" />
+      <div className="flex items-center gap-2.5 md:hidden">
+        {storeLogo ? (
+          <div className="w-8 h-8 relative rounded-lg overflow-hidden ring-1 ring-border shrink-0">
+            <Image src={storeLogo} alt={storeName} fill className="object-cover" sizes="32px" />
+          </div>
+        ) : (
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shrink-0">
+            <Store className="w-4 h-4 text-primary-foreground" />
+          </div>
+        )}
+        <div className="min-w-0">
+          <p className="font-semibold text-sm leading-tight truncate">{storeName}</p>
+          <p className="text-[9px] text-muted-foreground/60">by Easy POS</p>
         </div>
-        <span className="font-bold text-lg tracking-tight">Easy POS</span>
       </div>
 
       <div className="hidden md:block" />
