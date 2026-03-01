@@ -36,6 +36,9 @@ export async function updateSession(request: NextRequest) {
   // ถ้าไม่ได้ login และไม่ได้อยู่หน้า login/callback → redirect ไป login
   const isAuthPage =
     request.nextUrl.pathname.startsWith("/login") ||
+    request.nextUrl.pathname.startsWith("/signup") ||
+    request.nextUrl.pathname.startsWith("/forgot-password") ||
+    request.nextUrl.pathname.startsWith("/reset-password") ||
     request.nextUrl.pathname.startsWith("/auth")
 
   if (!user && !isAuthPage && request.nextUrl.pathname !== "/") {
@@ -44,50 +47,15 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  // ถ้า login แล้วแต่อยู่หน้า login → redirect ไป dashboard
+  // ถ้า login แล้วแต่อยู่หน้า login → redirect ไปหน้ารายงาน
   if (user && isAuthPage) {
     const url = request.nextUrl.clone()
-    url.pathname = "/dashboard"
+    url.pathname = "/reports"
     return NextResponse.redirect(url)
   }
 
-  // เช็ค subscription สำหรับหน้าที่ต้อง active subscription
-  const protectedPaths = ["/pos"]
-  const isProtectedPath = protectedPaths.some((path) =>
-    request.nextUrl.pathname.startsWith(path)
-  )
-
-  if (user && isProtectedPath) {
-    // ดึง store ของ user
-    const { data: store } = await supabase
-      .from("stores")
-      .select("id")
-      .eq("owner_id", user.id)
-      .single()
-
-    if (store) {
-      const { data: subscription } = await supabase
-        .from("subscriptions")
-        .select("status, trial_ends_at, current_period_end")
-        .eq("store_id", store.id)
-        .single()
-
-      if (subscription) {
-        const now = new Date()
-        const isTrialValid =
-          subscription.status === "trialing" &&
-          new Date(subscription.trial_ends_at) > now
-        const isActive = subscription.status === "active"
-
-        if (!isTrialValid && !isActive) {
-          const url = request.nextUrl.clone()
-          url.pathname = "/settings"
-          url.searchParams.set("subscription", "expired")
-          return NextResponse.redirect(url)
-        }
-      }
-    }
-  }
+  // หมายเหตุ: subscription check ถูกย้ายไปเช็คที่ page level แทน
+  // เพื่อลด DB queries ใน middleware (ทำให้ทุก request เร็วขึ้น)
 
   return supabaseResponse
 }

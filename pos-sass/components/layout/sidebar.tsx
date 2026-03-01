@@ -5,21 +5,26 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { NAV_ITEMS } from "@/lib/constants"
 import {
-  LayoutDashboard,
   ShoppingCart,
   Package,
   BarChart3,
   Settings,
-  Store,
+  ClipboardList,
+  Users,
+  UserCog,
+  Building2,
 } from "lucide-react"
 import Image from "next/image"
 
 const iconMap = {
-  LayoutDashboard,
   ShoppingCart,
   Package,
   BarChart3,
   Settings,
+  ClipboardList,
+  Users,
+  UserCog,
+  Building2,
 } as const
 
 interface SidebarProps {
@@ -40,8 +45,8 @@ export function Sidebar({ storeName, storeLogo }: SidebarProps) {
               <Image src={storeLogo} alt={storeName} fill className="object-cover" sizes="40px" />
             </div>
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-sidebar-primary flex items-center justify-center shrink-0">
-              <Store className="w-5 h-5 text-sidebar-primary-foreground" />
+            <div className="w-10 h-10 relative rounded-xl overflow-hidden ring-1 ring-white/10 shrink-0">
+              <Image src="/logo.png" alt="Easy POS" fill className="object-contain" sizes="40px" />
             </div>
           )}
           <div className="min-w-0">

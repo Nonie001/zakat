@@ -2,12 +2,76 @@
 
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
-import { ShoppingBag } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Eye, EyeOff, AlertCircle, Info, ArrowLeft } from "lucide-react"
+import Image from "next/image"
 import { useState } from "react"
+import Link from "next/link"
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({})
+  const [isOAuthHint, setIsOAuthHint] = useState(false)
   const supabase = createClient()
+
+  const clearErrors = () => {
+    setErrors({})
+    setIsOAuthHint(false)
+  }
+
+  const validateForm = (): boolean => {
+    const newErrors: typeof errors = {}
+
+    if (!email.trim()) {
+      newErrors.email = "กรุณากรอกอีเมล"
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newErrors.email = "รูปแบบอีเมลไม่ถูกต้อง"
+    }
+
+    if (!password) {
+      newErrors.password = "กรุณากรอกรหัสผ่าน"
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    clearErrors()
+
+    if (!validateForm()) return
+
+    setLoading(true)
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+
+      if (error) {
+        if (error.message.includes("Invalid login credentials")) {
+          setErrors({ general: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" })
+          setIsOAuthHint(true)
+        } else if (error.message.includes("Email not confirmed")) {
+          setErrors({ general: "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ ตรวจสอบกล่องอีเมลของคุณ" })
+        } else if (error.message.includes("Too many requests")) {
+          setErrors({ general: "ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่" })
+        } else {
+          setErrors({ general: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง" })
+        }
+      }
+    } catch {
+      setErrors({ general: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ต" })
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleGoogleLogin = async () => {
     setLoading(true)
@@ -36,10 +100,19 @@ export default function LoginPage() {
       {/* Glass card */}
       <div className="relative z-10 w-full max-w-sm">
         <div className="bg-white/70 dark:bg-card/70 backdrop-blur-2xl rounded-3xl shadow-xl shadow-black/5 border border-white/60 dark:border-white/10 px-8 py-10">
+          {/* Back to home */}
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            หน้าแรก
+          </Link>
+
           {/* Icon */}
           <div className="flex justify-center mb-6">
-            <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center">
-              <ShoppingBag className="w-7 h-7 text-primary" />
+            <div className="w-14 h-14 relative rounded-2xl overflow-hidden">
+              <Image src="/logo.png" alt="Easy POS" fill className="object-contain" sizes="56px" />
             </div>
           </div>
 
@@ -53,23 +126,114 @@ export default function LoginPage() {
             ใช้งานง่าย เริ่มต้นได้ทันที ฟรี
           </p>
 
-          {/* Google Button */}
-          <Button
-            className="w-full h-12 text-sm rounded-2xl font-semibold mt-8 bg-foreground text-background hover:bg-foreground/90 transition-all shadow-lg shadow-foreground/10"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-          >
-            {loading ? (
-              <span className="flex items-center gap-2.5">
-                <span className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin" />
-                กำลังเข้าสู่ระบบ...
-              </span>
-            ) : (
-              <span className="flex items-center gap-3">
-                เริ่มต้นใช้งาน
-              </span>
-            )}
-          </Button>
+          {/* General Error Alert */}
+          {errors.general && (
+            <div className="mt-5 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50">
+              <div className="flex gap-2.5">
+                <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="text-sm text-red-700 dark:text-red-400">{errors.general}</p>
+                  {isOAuthHint && (
+                    <div className="flex items-start gap-2 mt-2 p-2 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50">
+                      <Info className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+                      <p className="text-xs text-blue-700 dark:text-blue-400 leading-relaxed">
+                        หากเคยเข้าสู่ระบบด้วย Google ให้กดปุ่ม Google ด้านล่าง
+                        หรือใช้{" "}
+                        <Link href="/forgot-password" className="underline font-medium">
+                          ลืมรหัสผ่าน
+                        </Link>{" "}
+                        เพื่อตั้งรหัสผ่านใหม่
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Email/Password Form */}
+          <form onSubmit={handleEmailLogin} className="mt-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-sm font-medium">
+                อีเมล
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
+                }}
+                className={`h-11 rounded-xl bg-white/50 dark:bg-background/50 border-border/50 ${
+                  errors.email ? "border-red-400 focus-visible:ring-red-400" : ""
+                }`}
+              />
+              {errors.email && (
+                <p className="text-xs text-red-500 flex items-center gap-1.5">
+                  <AlertCircle className="w-3 h-3" />
+                  {errors.email}
+                </p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-sm font-medium">
+                  รหัสผ่าน
+                </Label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  ลืมรหัสผ่าน?
+                </Link>
+              </div>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="กรอกรหัสผ่าน"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }))
+                  }}
+                  className={`h-11 rounded-xl bg-white/50 dark:bg-background/50 border-border/50 pr-10 ${
+                    errors.password ? "border-red-400 focus-visible:ring-red-400" : ""
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="text-xs text-red-500 flex items-center gap-1.5">
+                  <AlertCircle className="w-3 h-3" />
+                  {errors.password}
+                </p>
+              )}
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full h-12 text-sm rounded-2xl font-semibold bg-foreground text-background hover:bg-foreground/90 transition-all shadow-lg shadow-foreground/10"
+              disabled={loading}
+            >
+              {loading ? (
+                <span className="flex items-center gap-2.5">
+                  <span className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin" />
+                  กำลังเข้าสู่ระบบ...
+                </span>
+              ) : (
+                "เข้าสู่ระบบ"
+              )}
+            </Button>
+          </form>
 
           {/* Divider */}
           <div className="relative mt-6 mb-5">
@@ -99,8 +263,16 @@ export default function LoginPage() {
             </button>
           </div>
 
+          {/* Signup link */}
+          <p className="text-center text-sm text-muted-foreground mt-6">
+            ยังไม่มีบัญชี?{" "}
+            <Link href="/signup" className="text-foreground font-semibold hover:underline">
+              สมัครบัญชี
+            </Link>
+          </p>
+
           {/* Footer note */}
-          <p className="text-center text-[11px] text-muted-foreground/60 mt-6">
+          <p className="text-center text-[11px] text-muted-foreground/60 mt-3">
             ทดลองใช้ฟรี 30 วัน · สร้างร้านค้าให้อัตโนมัติ
           </p>
         </div>

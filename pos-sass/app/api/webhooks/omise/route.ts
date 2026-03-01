@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import crypto from "crypto"
 
 // ใช้ service role key เพื่ออัปเดต subscription โดยไม่ต้อง auth
 function getSupabaseAdmin() {
@@ -9,12 +10,49 @@ function getSupabaseAdmin() {
   )
 }
 
+// ตรวจสอบ Omise Webhook Signature
+function verifyOmiseSignature(
+  payload: string,
+  signatureHeader: string | null
+): boolean {
+  const signingKey = process.env.OMISE_WEBHOOK_SIGNING_KEY
+  if (!signingKey) {
+    console.warn("OMISE_WEBHOOK_SIGNING_KEY is not set — skipping signature verification")
+    return true // ถ้ายังไม่ได้ตั้ง key ให้ผ่านไปก่อน (dev mode)
+  }
+
+  if (!signatureHeader) return false
+
+  const expectedSignature = crypto
+    .createHmac("sha256", signingKey)
+    .update(payload)
+    .digest("hex")
+
+  // Timing-safe comparison เพื่อป้องกัน timing attack
+  try {
+    return crypto.timingSafeEqual(
+      Buffer.from(signatureHeader),
+      Buffer.from(expectedSignature)
+    )
+  } catch {
+    return false
+  }
+}
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
+    const rawBody = await request.text()
 
-    // Omise webhook event
-    const event = body
+    // Verify webhook signature
+    const signature = request.headers.get("x-omise-signature") ||
+      request.headers.get("x-webhook-signature")
+
+    if (!verifyOmiseSignature(rawBody, signature)) {
+      console.error("Omise webhook: Invalid signature")
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 })
+    }
+
+    const event = JSON.parse(rawBody)
 
     if (!event || !event.key) {
       return NextResponse.json({ error: "Invalid event" }, { status: 400 })

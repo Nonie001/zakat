@@ -12,21 +12,32 @@ export default async function EditProductPage({
   const supabase = await createClient()
   const store = await getStoreForUser()
 
-  const { data: product } = await supabase
-    .from("products")
-    .select("*")
-    .eq("id", id)
-    .eq("store_id", store!.id)
-    .single()
+  const [productResult, categoriesResult] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*")
+      .eq("id", id)
+      .eq("store_id", store!.id)
+      .single(),
+    supabase
+      .from("categories")
+      .select("*")
+      .eq("store_id", store!.id)
+      .order("sort_order", { ascending: true })
+  ])
 
-  if (!product) {
+  if (!productResult.data) {
     notFound()
   }
 
   return (
     <div className="space-y-6">
       <h1 className="text-xl md:text-2xl font-bold">แก้ไขสินค้า</h1>
-      <ProductForm storeId={store!.id} product={product} />
+      <ProductForm 
+        storeId={store!.id} 
+        product={productResult.data} 
+        categories={categoriesResult.data ?? []}
+      />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTransition } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -10,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import { LogOut, User, Store } from "lucide-react"
+import { LogOut, User } from "lucide-react"
 import Image from "next/image"
 
 interface HeaderProps {
@@ -24,10 +25,13 @@ interface HeaderProps {
 export function Header({ userEmail, subscriptionStatus, trialDaysLeft, storeName, storeLogo }: HeaderProps) {
   const router = useRouter()
   const supabase = createClient()
+  const [, startTransition] = useTransition()
 
   const handleSignOut = async () => {
     await supabase.auth.signOut()
-    router.push("/login")
+    startTransition(() => {
+      router.push("/login")
+    })
   }
 
   const statusLabel = {
@@ -52,8 +56,8 @@ export function Header({ userEmail, subscriptionStatus, trialDaysLeft, storeName
             <Image src={storeLogo} alt={storeName} fill className="object-cover" sizes="32px" />
           </div>
         ) : (
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shrink-0">
-            <Store className="w-4 h-4 text-primary-foreground" />
+          <div className="w-8 h-8 relative rounded-lg overflow-hidden ring-1 ring-border shrink-0">
+            <Image src="/logo.png" alt="Easy POS" fill className="object-contain" sizes="32px" />
           </div>
         )}
         <div className="min-w-0">

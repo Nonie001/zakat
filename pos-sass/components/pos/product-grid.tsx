@@ -2,25 +2,39 @@
 
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { useCartStore } from "@/lib/store/cart-store"
 import { Search, ImageIcon } from "lucide-react"
 import { useState, useMemo } from "react"
 import Image from "next/image"
-import type { Product } from "@/lib/types"
+import type { Product, Category } from "@/lib/types"
 
 interface ProductGridProps {
   products: Product[]
+  categories?: Category[]
 }
 
-export function ProductGrid({ products }: ProductGridProps) {
+export function ProductGrid({ products, categories = [] }: ProductGridProps) {
   const [search, setSearch] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const addItem = useCartStore((s) => s.addItem)
 
   const filtered = useMemo(() => {
-    if (!search.trim()) return products
-    const term = search.toLowerCase()
-    return products.filter((p) => p.name.toLowerCase().includes(term))
-  }, [products, search])
+    let result = products
+    
+    // กรองตามหมวดหมู่
+    if (selectedCategory) {
+      result = result.filter((p) => p.category_id === selectedCategory)
+    }
+    
+    // กรองตามการค้นหา
+    if (search.trim()) {
+      const term = search.toLowerCase()
+      result = result.filter((p) => p.name.toLowerCase().includes(term))
+    }
+    
+    return result
+  }, [products, search, selectedCategory])
 
   return (
     <div className="space-y-4">
@@ -33,6 +47,30 @@ export function ProductGrid({ products }: ProductGridProps) {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
+
+      {/* หมวดหมู่ */}
+      {categories.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+          <Badge
+            variant={selectedCategory === null ? "default" : "outline"}
+            className="cursor-pointer whitespace-nowrap px-3 py-1.5"
+            onClick={() => setSelectedCategory(null)}
+          >
+            ทั้งหมด
+          </Badge>
+          {categories.map((cat) => (
+            <Badge
+              key={cat.id}
+              variant={selectedCategory === cat.id ? "default" : "outline"}
+              className="cursor-pointer whitespace-nowrap px-3 py-1.5"
+              style={selectedCategory === cat.id ? { backgroundColor: cat.color } : { borderColor: cat.color, color: cat.color }}
+              onClick={() => setSelectedCategory(cat.id)}
+            >
+              {cat.name}
+            </Badge>
+          ))}
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="text-center py-16">

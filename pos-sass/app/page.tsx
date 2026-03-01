@@ -8,10 +8,10 @@ import {
   BarChart3,
   Package,
   Smartphone,
-  Zap,
-  Check,
   ArrowRight,
 } from "lucide-react"
+import Image from "next/image"
+import { PricingSection } from "@/components/pricing-section"
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -21,17 +21,17 @@ export default async function HomePage() {
   } = await supabase.auth.getUser()
 
   if (user) {
-    redirect("/dashboard")
+    redirect("/reports")
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" suppressHydrationWarning>
       {/* Navbar */}
       <nav className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <Zap className="w-4.5 h-4.5 text-primary-foreground" />
+            <div className="w-8 h-8 relative rounded-lg overflow-hidden shrink-0">
+              <Image src="/logo.png" alt="Easy POS" fill className="object-contain" sizes="32px" />
             </div>
             <span className="font-bold text-xl tracking-tight">Easy POS</span>
           </div>
@@ -136,78 +136,20 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="flex justify-center gap-6 flex-wrap max-w-2xl mx-auto">
-          {/* Basic */}
-          <div className="flex-1 min-w-65 border rounded-2xl p-7 bg-card hover:shadow-md transition-shadow">
-            <h3 className="font-semibold text-lg">Basic</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              เหมาะสำหรับร้านค้าเริ่มต้น
-            </p>
-            <div className="mt-5">
-              <span className="text-4xl font-extrabold">฿399</span>
-              <span className="text-muted-foreground ml-1">/เดือน</span>
-            </div>
-            <ul className="mt-6 space-y-3">
-              {[
-                "สินค้าสูงสุด 50 รายการ",
-                "ระบบขายหน้าร้าน (POS)",
-                "รายงานยอดขาย",
-                "ดูสต๊อกสินค้า",
-              ].map((f) => (
-                <li key={f} className="flex items-center gap-2.5 text-sm">
-                  <Check className="w-4 h-4 text-primary shrink-0" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Button asChild variant="outline" className="w-full mt-7 rounded-xl h-11">
-              <Link href="/login">เริ่มใช้งาน</Link>
-            </Button>
-          </div>
-
-          {/* Pro */}
-          <div className="flex-1 min-w-65 border-2 border-primary rounded-2xl p-7 bg-card relative shadow-lg shadow-primary/10">
-            <Badge className="absolute -top-3 left-5">แนะนำ</Badge>
-            <h3 className="font-semibold text-lg">Pro</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              สำหรับร้านค้าที่ต้องการฟีเจอร์เต็ม
-            </p>
-            <div className="mt-5">
-              <span className="text-4xl font-extrabold">฿499</span>
-              <span className="text-muted-foreground ml-1">/เดือน</span>
-            </div>
-            <ul className="mt-6 space-y-3">
-              {[
-                "สินค้าไม่จำกัด",
-                "ระบบขายหน้าร้าน (POS)",
-                "รายงานยอดขายละเอียด",
-                "ดูสต๊อกสินค้า",
-                "สินค้าขายดี",
-              ].map((f) => (
-                <li key={f} className="flex items-center gap-2.5 text-sm">
-                  <Check className="w-4 h-4 text-primary shrink-0" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Button asChild className="w-full mt-7 rounded-xl h-11">
-              <Link href="/login">เริ่มใช้งาน</Link>
-            </Button>
-          </div>
-        </div>
+        <PricingSection />
       </section>
 
       {/* Footer */}
       <footer className="border-t bg-muted/30 py-10">
         <div className="container mx-auto px-4 text-center">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
-              <Zap className="w-3.5 h-3.5 text-primary-foreground" />
+            <div className="w-6 h-6 relative rounded-md overflow-hidden shrink-0">
+              <Image src="/logo.png" alt="Easy POS" fill className="object-contain" sizes="24px" />
             </div>
             <span className="font-bold">Easy POS</span>
           </div>
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Easy POS — ระบบจัดการร้านค้าออนไลน์
+            © 2026 Easy POS — ระบบจัดการร้านค้าออนไลน์
           </p>
         </div>
       </footer>

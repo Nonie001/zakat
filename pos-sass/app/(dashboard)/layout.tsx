@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { getStoreForUser } from "@/lib/supabase/queries"
+import { getAuthUser, getStoreForUser, getSubscription } from "@/lib/supabase/queries"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
 import { MobileNav } from "@/components/layout/mobile-nav"
@@ -12,29 +11,21 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // ใช้ cached functions — ไม่ว่าจะเรียกกี่ครั้ง query จริงแค่ครั้งเดียว
+  const user = await getAuthUser()
 
   if (!user) {
     redirect("/login")
   }
 
-  // ดึงข้อมูลร้าน (cached — ไม่ query ซ้ำกับ page)
   const store = await getStoreForUser()
 
   if (!store) {
     redirect("/login")
   }
 
-  // ดึง subscription
-  const { data: subscription } = await supabase
-    .from("subscriptions")
-    .select("status, trial_ends_at, current_period_end")
-    .eq("store_id", store.id)
-    .single()
+  // ดึง subscription (cached — ใช้ร่วมกับ page ได้)
+  const subscription = await getSubscription()
 
   const subscriptionStatus = subscription?.status || "expired"
   const trialDaysLeft =

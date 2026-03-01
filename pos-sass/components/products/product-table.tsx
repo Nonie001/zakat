@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
@@ -24,7 +24,6 @@ import {
 import { Card, CardContent } from "@/components/ui/card"
 import { Pencil, Trash2, ImageIcon } from "lucide-react"
 import { toast } from "sonner"
-import { LOW_STOCK_THRESHOLD } from "@/lib/constants"
 import type { Product } from "@/lib/types"
 import Link from "next/link"
 import Image from "next/image"
@@ -38,6 +37,7 @@ export function ProductTable({ products }: ProductTableProps) {
   const supabase = createClient()
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [, startTransition] = useTransition()
 
   const productToDelete = products.find((p) => p.id === deleteId)
 
@@ -54,7 +54,9 @@ export function ProductTable({ products }: ProductTableProps) {
 
       if (error) throw error
       toast.success("ลบสินค้าสำเร็จ")
-      router.refresh()
+      startTransition(() => {
+        router.refresh()
+      })
     } catch {
       toast.error("เกิดข้อผิดพลาด กรุณาลองใหม่")
     } finally {
@@ -83,7 +85,9 @@ export function ProductTable({ products }: ProductTableProps) {
             <TableRow>
               <TableHead className="w-14">รูป</TableHead>
               <TableHead>ชื่อสินค้า</TableHead>
-              <TableHead className="text-right">ราคา</TableHead>
+              <TableHead className="text-right">ต้นทุน</TableHead>
+              <TableHead className="text-right">ราคาขาย</TableHead>
+              <TableHead className="text-right">กำไร</TableHead>
               <TableHead className="text-right">สต๊อก</TableHead>
               <TableHead className="text-right">จัดการ</TableHead>
             </TableRow>
@@ -103,13 +107,25 @@ export function ProductTable({ products }: ProductTableProps) {
                   )}
                 </TableCell>
                 <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell className="text-right text-muted-foreground">
+                  ฿{Number(product.cost).toLocaleString("th-TH", { minimumFractionDigits: 2 })}
+                </TableCell>
                 <TableCell className="text-right">
                   ฿{Number(product.price).toLocaleString("th-TH", { minimumFractionDigits: 2 })}
                 </TableCell>
                 <TableCell className="text-right">
+                  {Number(product.cost) > 0 ? (
+                    <span className={Number(product.price) - Number(product.cost) > 0 ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
+                      {(((Number(product.price) - Number(product.cost)) / Number(product.price)) * 100).toFixed(1)}%
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">-</span>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
                   <span className="flex items-center justify-end gap-2">
                     {product.stock}
-                    {product.stock <= LOW_STOCK_THRESHOLD && (
+                    {product.stock <= product.low_stock_threshold && (
                       <Badge variant="destructive" className="text-[10px]">
                         ใกล้หมด
                       </Badge>
@@ -156,14 +172,25 @@ export function ProductTable({ products }: ProductTableProps) {
                   )}
                   <div>
                   <p className="font-medium">{product.name}</p>
-                  <p className="text-lg font-bold mt-1">
-                    ฿{Number(product.price).toLocaleString("th-TH", { minimumFractionDigits: 2 })}
-                  </p>
+                  <div className="flex items-center gap-3 mt-1">
+                    <p className="text-lg font-bold">
+                      ฿{Number(product.price).toLocaleString("th-TH", { minimumFractionDigits: 2 })}
+                    </p>
+                    {Number(product.cost) > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        ต้นทุน ฿{Number(product.cost).toLocaleString("th-TH", { minimumFractionDigits: 2 })}
+                        {" · "}
+                        <span className={Number(product.price) - Number(product.cost) > 0 ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
+                          กำไร {(((Number(product.price) - Number(product.cost)) / Number(product.price)) * 100).toFixed(1)}%
+                        </span>
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-sm text-muted-foreground">
                       สต๊อก: {product.stock}
                     </span>
-                    {product.stock <= LOW_STOCK_THRESHOLD && (
+                    {product.stock <= product.low_stock_threshold && (
                       <Badge variant="destructive" className="text-[10px]">
                         ใกล้หมด
                       </Badge>

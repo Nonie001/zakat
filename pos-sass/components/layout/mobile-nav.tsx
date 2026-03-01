@@ -5,19 +5,25 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { NAV_ITEMS } from "@/lib/constants"
 import {
-  LayoutDashboard,
   ShoppingCart,
   Package,
   BarChart3,
   Settings,
+  ClipboardList,
+  Users,
+  UserCog,
+  Building2,
 } from "lucide-react"
 
 const iconMap = {
-  LayoutDashboard,
   ShoppingCart,
   Package,
   BarChart3,
   Settings,
+  ClipboardList,
+  Users,
+  UserCog,
+  Building2,
 } as const
 
 export function MobileNav() {

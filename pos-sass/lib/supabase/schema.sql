@@ -8,6 +8,7 @@ CREATE TABLE stores (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   name TEXT NOT NULL DEFAULT 'ร้านค้าของฉัน',
+  logo_url TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE(owner_id) -- 1 user = 1 store ในเวอร์ชันแรก
@@ -19,7 +20,10 @@ CREATE TABLE products (
   store_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   price NUMERIC(10,2) NOT NULL CHECK (price >= 0),
+  cost NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (cost >= 0),
   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  low_stock_threshold INTEGER NOT NULL DEFAULT 5,
+  image_url TEXT,
   is_active BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -42,6 +46,7 @@ CREATE TABLE sale_items (
   product_name TEXT NOT NULL, -- snapshot ชื่อตอนขาย
   quantity INTEGER NOT NULL CHECK (quantity > 0),
   unit_price NUMERIC(10,2) NOT NULL,
+  unit_cost NUMERIC(10,2) NOT NULL DEFAULT 0,
   subtotal NUMERIC(10,2) NOT NULL
 );
 
@@ -137,7 +142,7 @@ BEGIN
   FOR item IN SELECT * FROM jsonb_array_elements(p_items)
   LOOP
     -- ดึงข้อมูลสินค้า + lock row
-    SELECT id, name, price, stock INTO prod
+    SELECT id, name, price, cost, stock INTO prod
     FROM products
     WHERE id = (item->>'product_id')::UUID
       AND store_id = p_store_id
@@ -164,17 +169,18 @@ BEGIN
   -- สร้าง sale_items + ตัด stock
   FOR item IN SELECT * FROM jsonb_array_elements(p_items)
   LOOP
-    SELECT id, name, price INTO prod
+    SELECT id, name, price, cost INTO prod
     FROM products
     WHERE id = (item->>'product_id')::UUID AND store_id = p_store_id;
 
-    INSERT INTO sale_items (sale_id, product_id, product_name, quantity, unit_price, subtotal)
+    INSERT INTO sale_items (sale_id, product_id, product_name, quantity, unit_price, unit_cost, subtotal)
     VALUES (
       new_sale_id,
       prod.id,
       prod.name,
       (item->>'quantity')::INTEGER,
       prod.price,
+      prod.cost,
       prod.price * (item->>'quantity')::INTEGER
     );
 
@@ -261,3 +267,29 @@ CREATE POLICY "Users can view own subscription"
 CREATE POLICY "Users can update own subscription"
   ON subscriptions FOR UPDATE
   USING (store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()));
+
+-- ===========================
+-- 8. Storage Bucket สำหรับรูปภาพ
+-- ===========================
+INSERT INTO storage.buckets (id, name, public) VALUES ('images', 'images', true)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE POLICY "Authenticated users can upload images"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (bucket_id = 'images');
+
+CREATE POLICY "Authenticated users can update their images"
+ON storage.objects FOR UPDATE
+TO authenticated
+USING (bucket_id = 'images');
+
+CREATE POLICY "Anyone can view images"
+ON storage.objects FOR SELECT
+TO public
+USING (bucket_id = 'images');
+
+CREATE POLICY "Authenticated users can delete their images"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (bucket_id = 'images');
