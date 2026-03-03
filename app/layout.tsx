@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
-import { Sarabun } from "next/font/google";
+import { Prompt, Amiri } from "next/font/google";
 import "./globals.css";
 
-const sarabun = Sarabun({
-  variable: "--font-sarabun",
+const prompt = Prompt({
+  variable: "--font-prompt",
   subsets: ["thai", "latin"],
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "คำนวณซากาต — สภาเครือข่ายสิทธิมนุษยชน",
+  title: "คำนวณซะกาต — กองซะกาต สำนักจุฬาราชมนตรี",
   description:
-    "คำนวณซากาตมาล ซากาตฟิตเราะห์ ซากาตทองคำ และซากาตการค้า โดยสภาเครือข่ายสิทธิมนุษยชน",
+    "คำนวณซะกาตมาล ซะกาตฟิตเราะห์ ซะกาตทองคำ และซะกาตการค้า โดยสภาเครือข่ายช่วยเหลือด้านมนุษยธรรม สำนักจุฬาราชมนตรี กองซะกาต",
 };
 
 export default function RootLayout({
@@ -21,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th">
-      <body className={`${sarabun.variable} antialiased font-sarabun`}>
+      <body className={`${prompt.variable} ${amiri.variable} antialiased font-prompt`}>
         {children}
       </body>
     </html>

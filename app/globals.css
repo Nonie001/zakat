@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf8f2;
-  --foreground: #1c1a15;
-  --primary: #0d6b3f;
-  --primary-dark: #064a2a;
-  --primary-light: #14925a;
-  --accent: #c8a23c;
-  --accent-dark: #9e7c1a;
-  --accent-light: #e8c95a;
+  --background: #ffffff;
+  --foreground: #1a1a2e;
+  --primary: #1a5c3a;
+  --primary-dark: #0f3d26;
+  --primary-light: #2a8c5a;
+  --accent: #1a5c3a;
+  --accent-dark: #0f3d26;
+  --accent-light: #2a8c5a;
   --surface: #ffffff;
-  --surface-muted: #f4f1e8;
-  --surface-warm: #fdf8ee;
-  --border: #d4ccb8;
-  --border-light: #e8e2d4;
-  --text-muted: #5c5a4f;
+  --surface-muted: #f8f9fa;
+  --surface-warm: #f9fafb;
+  --border: #e5e7eb;
+  --border-light: #f0f0f0;
+  --text-muted: #6b7280;
+  --text-light: #9ca3af;
 }
 
 @theme inline {
@@ -32,92 +33,47 @@
   --color-border: var(--border);
   --color-border-light: var(--border-light);
   --color-text-muted: var(--text-muted);
-  --font-sarabun: var(--font-sarabun);
+  --font-prompt: var(--font-prompt);
+  --font-amiri: var(--font-amiri);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sarabun), "Sarabun", "Noto Sans Thai", Arial, sans-serif;
+  font-family: var(--font-prompt), "Prompt", "Noto Sans Thai", Arial, sans-serif;
+}
+
+.font-amiri {
+  font-family: var(--font-amiri), "Amiri", serif;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-/* Islamic geometric pattern keyframes */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes shimmer {
-  0% { opacity: 0.3; }
-  50% { opacity: 0.7; }
-  100% { opacity: 0.3; }
-}
-
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-shimmer {
-  animation: shimmer 3s ease-in-out infinite;
-}
-
 .animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
+  animation: fadeInUp 0.5s ease-out forwards;
 }
 
-/* Islamic ornamental border */
-.islamic-border {
-  border-image: repeating-linear-gradient(
-    90deg,
-    var(--accent) 0px,
-    var(--accent) 8px,
-    transparent 8px,
-    transparent 16px,
-    var(--primary) 16px,
-    var(--primary) 24px,
-    transparent 24px,
-    transparent 32px
-  ) 4;
-}
-
-/* Arch clip path */
-.arch-shape {
-  clip-path: polygon(0% 15%, 5% 5%, 15% 1%, 50% 0%, 85% 1%, 95% 5%, 100% 15%, 100% 100%, 0% 100%);
-}
-
-/* Gold gradient text */
-.gold-text {
-  background: linear-gradient(135deg, #c8a23c, #e8c95a, #c8a23c);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Selection color */
 ::selection {
-  background: rgba(13, 107, 63, 0.2);
+  background: rgba(26, 92, 58, 0.15);
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--surface-muted);
+  background: #f9fafb;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
+  background: #d1d5db;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary-light);
+  background: #9ca3af;
 }
